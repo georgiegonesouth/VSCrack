@@ -1,0 +1,7 @@
+node_modules/
+*.log
+build/
+dist/
+# Personal config (machine-specific paths) — see vscrack.config.example.json
+vscrack.config.json
+instructions.txt

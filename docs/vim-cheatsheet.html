@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VSCrack Keyboard / Vim Cheatsheet</title>
+<style>
+  :root{
+    --ink:#14181d; --dim:#53606b; --faint:#8a97a2; --line:#d9e0e6;
+    --teal:#0b7a93; --amber:#b2560a; --green:#2f7d32; --purple:#6a3fb5; --card:#f7f9fb;
+  }
+  @page{ size:A4; margin:10mm 9mm; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:"Segoe UI",Helvetica,Arial,sans-serif; color:var(--ink); font-size:8.4px; line-height:1.32; background:#fff; }
+  h1{ font-size:16px; margin:0; letter-spacing:.2px; }
+  .sub{ color:var(--dim); font-size:8.6px; margin:1px 0 0; }
+  header{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--teal); padding-bottom:4px; margin-bottom:6px; }
+  header .brand b{ color:var(--teal); }
+  .legend{ font-size:8px; color:var(--dim); text-align:right; }
+  .legend kbd{ margin:0 1px; }
+  .cols{ column-count:3; column-gap:9px; }
+  @media print{ .cols{ column-count:3; } }
+  .card{ break-inside:avoid; background:var(--card); border:1px solid var(--line); border-radius:4px; padding:4px 6px 5px; margin:0 0 6px; }
+  .card h2{ font-size:9px; margin:0 0 3px; color:var(--teal); text-transform:uppercase; letter-spacing:.5px; display:flex; align-items:center; gap:4px; }
+  .card h2 .tag{ font-size:7px; color:#fff; background:var(--amber); border-radius:3px; padding:0 3px; letter-spacing:.3px; text-transform:none; }
+  .card h2 .tag.n{ background:var(--teal); } .card h2 .tag.v{ background:var(--purple); } .card h2 .tag.t{ background:var(--green); }
+  table{ width:100%; border-collapse:collapse; }
+  td{ vertical-align:top; padding:.6px 0; }
+  td.k{ white-space:nowrap; width:1%; padding-right:6px; }
+  td.d{ color:var(--ink); }
+  td.d small{ color:var(--faint); }
+  .sec-note{ color:var(--dim); font-style:italic; margin:-1px 0 3px; font-size:7.8px; }
+  kbd{ font-family:"JetBrains Mono","SF Mono",Consolas,monospace; font-size:7.8px; background:#fff; border:1px solid #c7d0d8;
+    border-bottom-width:2px; border-radius:3px; padding:0 3px; color:var(--ink); display:inline-block; line-height:1.5; }
+  kbd.a{ color:var(--amber); border-color:#e4b38f; } kbd.t2{ color:var(--teal); border-color:#a9cfd9; }
+  .row2{ column-count:2; column-gap:9px; }
+  .foot{ margin-top:2px; color:var(--faint); font-size:7.6px; text-align:center; border-top:1px solid var(--line); padding-top:3px; }
+  .modes{ display:flex; gap:4px; flex-wrap:wrap; }
+  .pill{ border:1px solid var(--line); border-radius:3px; padding:1px 4px; font-size:7.8px; }
+  .pill b{ font-family:monospace; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>VSCrack · <b>Keyboard / Vim</b> Cheatsheet</h1>
+    <p class="sub">Toggle with the <kbd class="a">vim</kbd> button (top bar) or <kbd>:set keys vim</kbd> · default off · state persists across sessions · the mouse always keeps working.</p>
+  </div>
+  <div class="legend">
+    <div>Leader = <kbd class="a">Space</kbd> · press a prefix to see its which-key popup</div>
+    <div><kbd>Esc</kbd> always walks outward: field→NORMAL, overlay→close</div>
+  </div>
+</header>
+
+<div class="cols">
+
+  <!-- MODES -->
+  <div class="card">
+    <h2>Modes &amp; Switching</h2>
+    <table>
+      <tr><td class="k"><kbd class="t2">NORMAL</kbd></td><td class="d">Keys are commands (home base)</td></tr>
+      <tr><td class="k"><kbd class="a">INSERT</kbd></td><td class="d">Raw typing — any text field / code insert</td></tr>
+      <tr><td class="k"><kbd>VISUAL</kbd></td><td class="d">Range select (code / diagram)</td></tr>
+      <tr><td class="k"><kbd>COMMAND</kbd></td><td class="d"><kbd>:</kbd> ex command line</td></tr>
+      <tr><td class="k"><kbd class="t2">TERMINAL</kbd></td><td class="d">Raw pass-through to the shell</td></tr>
+    </table>
+    <div class="sec-note" style="margin-top:3px">Enter INSERT: <kbd>i</kbd> <kbd>a</kbd> <kbd>o</kbd>… · leave: <kbd>Esc</kbd>. Terminal: focus it to enter; <b>double-<kbd>Esc</kbd></b> leaves. <kbd>Esc</kbd> never leaks to the shell; use <kbd>Ctrl</kbd>+<kbd>[</kbd> to send a literal Esc to vim/less inside the terminal.</div>
+  </div>
+
+  <!-- GLOBAL -->
+  <div class="card">
+    <h2>Global <span class="tag n">any region</span></h2>
+    <table>
+      <tr><td class="k"><kbd class="a">Space</kbd></td><td class="d">Leader which-key menu</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd class="a">Space</kbd></td><td class="d">Command palette (fuzzy, all actions)</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>?</kbd></td><td class="d">Help / cheatsheet (opens palette)</td></tr>
+      <tr><td class="k"><kbd>:</kbd></td><td class="d">Ex command line</td></tr>
+      <tr><td class="k"><kbd>/</kbd></td><td class="d">Search (global: Search view · code: in-file)</td></tr>
+      <tr><td class="k"><kbd>f</kbd></td><td class="d">Hint labels in the focused region</td></tr>
+      <tr><td class="k"><kbd>F</kbd></td><td class="d">Hint labels over the whole app</td></tr>
+      <tr><td class="k"><kbd>Esc</kbd></td><td class="d">Leave mode / close overlay</td></tr>
+    </table>
+    <div class="sec-note" style="margin-top:3px">Palette &amp; hints: type to filter / pick a label · <kbd>Enter</kbd> run · <kbd>Ctrl</kbd>+<kbd>n</kbd>/<kbd>p</kbd> or arrows · <kbd>Esc</kbd> cancel.</div>
+  </div>
+
+  <!-- WINDOWS / REGIONS -->
+  <div class="card">
+    <h2>Windows / Regions</h2>
+    <table>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>0</kbd></td><td class="d">Focus sidebar / editor / terminal / activity-bar</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>h</kbd>/<kbd>l</kbd>/<kbd>j</kbd>/<kbd>k</kbd></td><td class="d">Focus sidebar / editor / terminal / editor</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>W</kbd> <kbd>h</kbd>/<kbd>l</kbd>/<kbd>j</kbd>/<kbd>k</kbd></td><td class="d">Windows: focus by direction</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>W</kbd> <kbd>a</kbd></td><td class="d">Focus activity bar</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>W</kbd> <kbd>w</kbd>/<kbd>p</kbd></td><td class="d">Cycle / previous region</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>W</kbd> <kbd>z</kbd></td><td class="d">Maximize terminal panel</td></tr>
+    </table>
+    <div class="sec-note" style="margin-top:3px">Window nav is on <kbd>Space W</kbd> (not <kbd>Ctrl</kbd>+<kbd>w</kbd>) to dodge the Chromium close-window clash.</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="card">
+    <h2>Tabs (buffers)</h2>
+    <table>
+      <tr><td class="k"><kbd>gt</kbd> / <kbd>gT</kbd></td><td class="d">Next / previous tab</td></tr>
+      <tr><td class="k"><kbd>{n}gt</kbd></td><td class="d">Go to tab <i>n</i> (e.g. <kbd>2gt</kbd>)</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>b</kbd> <kbd>n</kbd>/<kbd>p</kbd></td><td class="d">Next / previous tab</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>b</kbd> <kbd>b</kbd></td><td class="d">Buffer list (palette)</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>b</kbd> <kbd>d</kbd> · <kbd class="a">Space</kbd> <kbd>q</kbd></td><td class="d">Close current tab</td></tr>
+    </table>
+  </div>
+
+  <!-- EXPLORER / COMMANDS TREE -->
+  <div class="card">
+    <h2>Explorer / Commands tree <span class="tag n">sidebar</span></h2>
+    <table>
+      <tr><td class="k"><kbd>j</kbd> / <kbd>k</kbd></td><td class="d">Move row cursor down / up</td></tr>
+      <tr><td class="k"><kbd>l</kbd> / <kbd>Enter</kbd></td><td class="d">Expand dir / open file</td></tr>
+      <tr><td class="k"><kbd>h</kbd></td><td class="d">Collapse dir, or jump to parent</td></tr>
+      <tr><td class="k"><kbd>gg</kbd> / <kbd>G</kbd></td><td class="d">First / last row</td></tr>
+      <tr><td class="k"><kbd>-</kbd> / <kbd>_</kbd></td><td class="d">Root up to parent / down into selected dir</td></tr>
+    </table>
+    <div class="sec-note" style="margin-top:3px">A <kbd>.drawio</kbd> file opens in the diagram editor; anything else opens in the code editor.</div>
+  </div>
+
+  <!-- NOTEBOOK -->
+  <div class="card">
+    <h2>Notebook (command page) <span class="tag n">editor</span></h2>
+    <table>
+      <tr><td class="k"><kbd>j</kbd> / <kbd>k</kbd></td><td class="d">Scroll line down / up</td></tr>
+      <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>d</kbd> / <kbd>Ctrl</kbd>+<kbd>u</kbd></td><td class="d">Half-page down / up · <kbd>G</kbd> bottom</td></tr>
+      <tr><td class="k"><kbd>Tab</kbd> / <kbd>n</kbd> / <kbd>N</kbd></td><td class="d">Move the code-block cursor</td></tr>
+      <tr><td class="k"><kbd>Enter</kbd></td><td class="d">Run the focused code block (→ terminal)</td></tr>
+      <tr><td class="k"><kbd>yy</kbd></td><td class="d">Copy the focused code block</td></tr>
+      <tr><td class="k"><kbd>zR</kbd> / <kbd>zM</kbd></td><td class="d">Open / close all headings</td></tr>
+      <tr><td class="k"><kbd>za</kbd></td><td class="d">Fold the heading at the cursor</td></tr>
+    </table>
+    <div class="sec-note" style="margin-top:3px">Blocks under a collapsed heading are skipped — <kbd>zR</kbd> first to reach them.</div>
+  </div>
+
+  <!-- DIAGRAM -->
+  <div class="card">
+    <h2>Diagram canvas <span class="tag n">editor</span></h2>
+    <table>
+      <tr><td class="k"><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td class="d">Move selection to nearest shape · <small>pan if nothing selected</small></td></tr>
+      <tr><td class="k"><kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> / arrows</td><td class="d">Nudge selected shape(s) a grid step</td></tr>
+      <tr><td class="k"><kbd>Tab</kbd></td><td class="d">Cycle selection · <kbd>v</kbd> select all · <kbd>Esc</kbd> clear</td></tr>
+      <tr><td class="k"><kbd>i</kbd> <kbd>a</kbd> <kbd>r</kbd> <kbd>Enter</kbd> <kbd>F2</kbd></td><td class="d">Edit the shape's label</td></tr>
+      <tr><td class="k"><kbd>s</kbd></td><td class="d">Insert a shape (hint the palette → drop)</td></tr>
+      <tr><td class="k"><kbd>f</kbd></td><td class="d">Select a shape by hint label</td></tr>
+      <tr><td class="k"><kbd>o</kbd> / <kbd>O</kbd></td><td class="d">Add a node connected from the selection</td></tr>
+      <tr><td class="k"><kbd>c</kbd></td><td class="d">Connect: hint a target → draw an edge</td></tr>
+      <tr><td class="k"><kbd>x</kbd> / <kbd>dd</kbd> / <kbd>Del</kbd></td><td class="d">Delete selection · <kbd>p</kbd> / <kbd>yy</kbd> duplicate</td></tr>
+      <tr><td class="k"><kbd>u</kbd> / <kbd>Ctrl</kbd>+<kbd>r</kbd></td><td class="d">Undo / redo</td></tr>
+      <tr><td class="k"><kbd>=</kbd> <kbd>-</kbd> <kbd>0</kbd> · <kbd>zz</kbd></td><td class="d">Zoom in / out / reset · fit page</td></tr>
+      <tr><td class="k"><kbd>]</kbd> / <kbd>[</kbd></td><td class="d">Bring to front / send to back</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>d</kbd> <kbd>]</kbd>/<kbd>[</kbd></td><td class="d">Next / previous page</td></tr>
+    </table>
+  </div>
+
+  <!-- CODE EDITOR -->
+  <div class="card">
+    <h2>Code editor — Vim <span class="tag n">editor</span></h2>
+    <div class="row2">
+      <table>
+        <tr><td class="k"><kbd>i</kbd> <kbd>a</kbd> <kbd>I</kbd> <kbd>A</kbd></td><td class="d">Insert / append (line)</td></tr>
+        <tr><td class="k"><kbd>o</kbd> <kbd>O</kbd></td><td class="d">Open line below / above</td></tr>
+        <tr><td class="k"><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td class="d">Left / down / up / right</td></tr>
+        <tr><td class="k"><kbd>w</kbd> <kbd>b</kbd> <kbd>e</kbd></td><td class="d">Word fwd / back / end</td></tr>
+        <tr><td class="k"><kbd>W</kbd> <kbd>B</kbd> <kbd>E</kbd></td><td class="d">WORD (space-sep)</td></tr>
+        <tr><td class="k"><kbd>0</kbd> <kbd>^</kbd> <kbd>$</kbd></td><td class="d">Line start / 1st non-blank / end</td></tr>
+        <tr><td class="k"><kbd>gg</kbd> <kbd>G</kbd></td><td class="d">File top / bottom</td></tr>
+        <tr><td class="k"><kbd>{</kbd> <kbd>}</kbd></td><td class="d">Paragraph back / fwd</td></tr>
+        <tr><td class="k"><kbd>%</kbd></td><td class="d">Matching bracket</td></tr>
+        <tr><td class="k"><kbd>f</kbd><kbd>x</kbd> <kbd>t</kbd><kbd>x</kbd></td><td class="d">To char x (on / before)</td></tr>
+        <tr><td class="k"><kbd>F</kbd> <kbd>T</kbd> · <kbd>;</kbd> <kbd>,</kbd></td><td class="d">Backward · repeat / reverse</td></tr>
+        <tr><td class="k"><kbd>{n}</kbd>…</td><td class="d">Count prefix (e.g. <kbd>3w</kbd>)</td></tr>
+      </table>
+      <table>
+        <tr><td class="k"><kbd>x</kbd> <kbd>X</kbd></td><td class="d">Delete char after / before</td></tr>
+        <tr><td class="k"><kbd>d</kbd>{motion} <kbd>dd</kbd></td><td class="d">Delete · whole line</td></tr>
+        <tr><td class="k"><kbd>c</kbd>{motion} <kbd>cc</kbd></td><td class="d">Change · whole line</td></tr>
+        <tr><td class="k"><kbd>y</kbd>{motion} <kbd>yy</kbd></td><td class="d">Yank · whole line</td></tr>
+        <tr><td class="k"><kbd>D</kbd> <kbd>C</kbd> <kbd>S</kbd></td><td class="d">To EOL: delete / change · sub line</td></tr>
+        <tr><td class="k"><kbd>p</kbd> <kbd>P</kbd></td><td class="d">Paste after / before</td></tr>
+        <tr><td class="k"><kbd>r</kbd><kbd>x</kbd> <kbd>~</kbd> <kbd>J</kbd></td><td class="d">Replace char · toggle case · join</td></tr>
+        <tr><td class="k"><kbd>&gt;&gt;</kbd> <kbd>&lt;&lt;</kbd></td><td class="d">Indent / dedent line</td></tr>
+        <tr><td class="k"><kbd>v</kbd> <kbd>V</kbd></td><td class="d">Visual char / line, then <kbd>d</kbd> <kbd>y</kbd> <kbd>c</kbd></td></tr>
+        <tr><td class="k"><kbd>u</kbd> <kbd>Ctrl</kbd>+<kbd>r</kbd></td><td class="d">Undo / redo</td></tr>
+        <tr><td class="k"><kbd>/</kbd> <kbd>?</kbd> <kbd>n</kbd> <kbd>N</kbd></td><td class="d">Search fwd / back · next / prev</td></tr>
+        <tr><td class="k"><kbd>*</kbd></td><td class="d">Search word under cursor</td></tr>
+        <tr><td class="k"><kbd>"+y</kbd> <kbd>"+p</kbd></td><td class="d">System-clipboard yank / paste</td></tr>
+      </table>
+    </div>
+    <div class="sec-note" style="margin-top:3px">Also <kbd>:w</kbd> save · <kbd>ZZ</kbd> save&amp;close · <kbd>:s/old/new/g</kbd> line · <kbd>:%s/old/new/g</kbd> file · <kbd>Ctrl</kbd>+<kbd>d</kbd>/<kbd>u</kbd>/<kbd>f</kbd>/<kbd>b</kbd> scroll. Block cursor = amber highlight.</div>
+  </div>
+
+  <!-- COMMAND LINE -->
+  <div class="card">
+    <h2>Command line <span class="tag">:</span></h2>
+    <table>
+      <tr><td class="k"><kbd>:w</kbd> <kbd>:q</kbd> <kbd>:wq</kbd> <kbd>:qa</kbd></td><td class="d">Save / close / save+close / close all</td></tr>
+      <tr><td class="k"><kbd>:e</kbd> <i>path</i></td><td class="d">Open file (.drawio→diagram, else code)</td></tr>
+      <tr><td class="k"><kbd>:term</kbd></td><td class="d">New terminal</td></tr>
+      <tr><td class="k"><kbd>:diagram</kbd> <i>[path]</i></td><td class="d">New / open diagram</td></tr>
+      <tr><td class="k"><kbd>:tabn</kbd> <kbd>:tabp</kbd> <kbd>:bd</kbd></td><td class="d">Tab next / prev / close</td></tr>
+      <tr><td class="k"><kbd>:find</kbd> · <kbd>:search</kbd></td><td class="d">Open the Search view</td></tr>
+      <tr><td class="k"><kbd>:set hidden</kbd></td><td class="d">Toggle dotfiles in Explorer</td></tr>
+      <tr><td class="k"><kbd>:set keys vim|off</kbd></td><td class="d">Enable / disable keyboard mode</td></tr>
+      <tr><td class="k"><kbd>:s///</kbd> <kbd>:%s///</kbd></td><td class="d">Substitute (code editor): line / file</td></tr>
+    </table>
+  </div>
+
+  <!-- TOOLS -->
+  <div class="card">
+    <h2>Tools &amp; Views</h2>
+    <table>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>v</kbd> …</td><td class="d">View/UI: <kbd>s</kbd> sidebar <kbd>t</kbd> terminal <kbd>z</kbd> max <kbd>e</kbd> explorer <kbd>c</kbd> commands <kbd>d</kbd> diagram <kbd>g</kbd> tokens <kbd>l</kbd> library <kbd>k</kbd> checklist</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>t</kbd> …</td><td class="d">Terminal: <kbd>f</kbd> focus <kbd>t</kbd> toggle <kbd>n</kbd> new <kbd>m</kbd> move-window <kbd>d</kbd> set-dir</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>c</kbd> …</td><td class="d">Commands: <kbd>c</kbd> open <kbd>g</kbd> set-folder <kbd>m</kbd> gen-manifest</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>w</kbd> <kbd>w</kbd></td><td class="d">Wordlists viewer</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>u</kbd> <kbd>u</kbd></td><td class="d">Credentials editor</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>g</kbd> <kbd>g</kbd></td><td class="d">Global tokens · <kbd>Tab</kbd>/<kbd>⇧Tab</kbd> move between fields</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>k</kbd> <kbd>s</kbd>/<kbd>o</kbd></td><td class="d">Checklist: set / open</td></tr>
+      <tr><td class="k"><kbd class="a">Space</kbd> <kbd>s</kbd> <kbd>s</kbd></td><td class="d">Search panel · type, <kbd>Enter</kbd>→results, <kbd>j</kbd>/<kbd>k</kbd> move, <kbd>Enter</kbd> opens</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<div class="foot">VSCrack keyboard mode · generated from the live keymap · see <b>docs/keyboard-vim-mode.md</b> for the full spec &amp; design notes.</div>
+</body>
+</html>

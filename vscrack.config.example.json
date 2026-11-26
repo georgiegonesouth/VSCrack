@@ -1,0 +1,12 @@
+{
+  "repoRoot": "/path/to/crack-source",
+  "commandRoot": "/path/to/command-packs",
+  "filesRoot": "/path/to/workspace",
+  "port": 8099,
+  "host": "127.0.0.1",
+  "globalTokens": ["TARGET_IP", "PORT", "LHOST", "LPORT", "USER", "PASSWORD", "DOMAIN"],
+  "wordlistFile": "/path/to/wordlists.txt",
+  "credentialsFile": "/path/to/creds.json",
+  "checklistFile": "/path/to/CHECKLIST.md",
+  "keymap": "off"
+}

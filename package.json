@@ -1,0 +1,27 @@
+{
+  "name": "vscrack",
+  "version": "1.0.0",
+  "description": "VSCrack — a VS Code-style IDE for the crack-source pentest knowledge base: beautiful Markdown rendering, live placeholder substitution, and an integrated command console.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "./packaging/build.sh"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "marked": "^12.0.2",
+    "highlight.js": "^11.9.0",
+    "node-pty": "^1.1.0",
+    "ws": "^8.18.0",
+    "@xterm/xterm": "^6.0.0",
+    "@xterm/addon-fit": "^0.11.0"
+  },
+  "author": "georgiegonesouth",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/georgiegonesouth/VSCrack.git"
+  }
+}

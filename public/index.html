@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VSCrack</title>
+  <link rel="stylesheet" href="/vendor/hljs/github-dark.css" />
+  <link rel="stylesheet" href="/vendor/xterm/xterm.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/diagram.css" />
+  <link rel="stylesheet" href="/css/keys.css" />
+</head>
+<body>
+  <!-- ===== Menu / title bar ===== -->
+  <header class="menubar">
+    <div class="mb-left">
+      <span class="vs-logo" title="VSCrack">
+        <svg viewBox="0 0 128 128" width="19" height="19"><rect width="128" height="128" rx="24" fill="#1e1e1e"/><rect x="8" y="8" width="112" height="112" rx="18" fill="none" stroke="#e23030" stroke-width="3"/><path d="M38 40 L22 64 L38 88" fill="none" stroke="#ff5a4d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 40 L106 64 L90 88" fill="none" stroke="#ff5a4d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 34 L56 94" fill="none" stroke="#ff8a6b" stroke-width="7" stroke-linecap="round"/><path d="M60 2 L71 28 L52 50 L73 72 L55 96 L67 126" fill="none" stroke="#1e1e1e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 2 L71 28 L52 50 L73 72 L55 96 L67 126" fill="none" stroke="#ff4040" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <nav class="menu" id="menu">
+        <span data-menu="File">File</span><span data-menu="Edit">Edit</span>
+        <span data-menu="Selection">Selection</span><span data-menu="View">View</span>
+        <span data-menu="Go">Go</span><span data-menu="Run">Run</span>
+        <span data-menu="Terminal">Terminal</span><span data-menu="Help">Help</span>
+      </nav>
+    </div>
+    <div class="mb-center">
+      <div class="nav-arrows">
+        <button class="na" title="Back">&#8592;</button>
+        <button class="na" title="Forward">&#8594;</button>
+      </div>
+      <button class="cmd-center" id="cmd-center" title="Search">
+        <svg viewBox="0 0 16 16" width="13" height="13" class="cc-ico"><path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04-1.06 1.06zM11 7a4 4 0 1 0-8 0 4 4 0 0 0 8 0"/></svg>
+        <span>VSCrack</span>
+      </button>
+    </div>
+    <!-- Window min/max/close are provided by the native Chromium app window;
+         no in-page duplicate (its minimize/maximize can't drive the OS window). -->
+    <div class="mb-right">
+      <button class="mb-wl" id="btn-wordlists" title="Wordlists">W</button>
+      <button class="mb-wl" id="btn-credentials" title="Credentials">U</button>
+      <button class="vim-toggle" id="vim-toggle" title="Toggle Vim keyboard mode" aria-pressed="false">vim</button>
+    </div>
+  </header>
+
+  <!-- ===== Workbench ===== -->
+  <div class="workbench">
+    <!-- Activity bar -->
+    <nav class="activitybar">
+      <div class="act-top">
+        <button class="act act-menu" data-view="menu" title="Menu">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+        </button>
+        <button class="act active" data-view="commands" title="Command Notebook">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M6 2h11a3 3 0 0 1 3 3v15a2 2 0 0 0-2-2H6zm0 0a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2M9 7h7M9 11h7"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M9 7h7M9 10.5h7"/></svg>
+        </button>
+        <button class="act" data-view="explorer" title="Explorer (Files)">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3 4h7l2 2h9v3H3zm0 5h18v11H3z" opacity=".55"/><path fill="currentColor" d="M3 4h7l2 2h9v13H3z" opacity="0"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 7V4h7l2 2h9v13H3z"/></svg>
+        </button>
+        <button class="act" data-view="diagram" title="Diagram (.drawio)">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="4" width="8" height="5" rx="1"/><rect x="13" y="15" width="8" height="5" rx="1"/><path d="M7.5 9v3h9v3"/></svg>
+        </button>
+        <button class="act" data-view="search" title="Search">
+          <svg viewBox="0 0 16 16" width="19" height="19"><path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04-1.06 1.06zM11 7a4 4 0 1 0-8 0 4 4 0 0 0 8 0"/></svg>
+        </button>
+        <button class="act" data-view="tokens" title="Tokens">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2 3 7v10l9 5 9-5V7zm0 2.3L18.5 8 12 11.7 5.5 8zm-7 5.4 6 3.4v6.2l-6-3.3zm14 0v6.3l-6 3.3v-6.2z"/></svg>
+        </button>
+        <button class="act" data-view="library" title="Library">
+          <svg viewBox="0 0 24 24" width="21" height="21"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M6 4h9a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM18 18V7"/></svg>
+        </button>
+      </div>
+      <div class="act-bottom">
+        <button class="act" title="Accounts" data-decorative="1">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5"/></svg>
+        </button>
+        <button class="act" title="Settings" data-decorative="1" id="act-settings">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1l-.4-2.6H10.1l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L3.6 11a7.8 7.8 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h3.8l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Hamburger menu -->
+      <div class="side-view hidden" data-view="menu">
+        <div class="side-head"><span>Menu</span></div>
+        <div class="menu-actions">
+          <button class="side-btn" id="btn-set-checklist">Set Checklist</button>
+          <button class="side-btn primary" id="btn-open-checklist">Open Checklist</button>
+          <div class="side-path" id="checklist-path"></div>
+        </div>
+      </div>
+
+      <!-- Command notebook explorer -->
+      <div class="side-view" data-view="commands">
+        <div class="side-head">
+          <span>Commands</span>
+          <span class="side-actions">
+            <button class="side-ico" id="btn-set-cmd-folder" title="Set Command Folder">
+              <svg viewBox="0 0 16 16" width="15" height="15"><path fill="currentColor" d="M1.5 3.5h4l1.2 1.3H14.5V13a.8.8 0 0 1-.8.8H2.3A.8.8 0 0 1 1.5 13z" opacity=".55"/><path fill="currentColor" d="M11.5 6.2 12.9 7l-.5.9a2 2 0 0 1 0 .6l.5.9-1.4.8-.6-.6a2 2 0 0 1-.5.3l-.1.8H8.3l-.1-.8a2 2 0 0 1-.5-.3l-.6.6L5.7 9.4l.5-.9a2 2 0 0 1 0-.6l-.5-.9L7.1 6.2l.6.6a2 2 0 0 1 .5-.3l.1-.8h1.4l.1.8a2 2 0 0 1 .5.3zM9 9.1a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
+            </button>
+            <button class="side-ico" id="btn-refresh-cmd" title="Refresh">&#8635;</button>
+          </span>
+        </div>
+        <div class="cmd-root" id="cmd-root"></div>
+        <div class="tree" id="command-tree"></div>
+      </div>
+
+      <!-- File explorer -->
+      <div class="side-view hidden" data-view="explorer">
+        <div class="side-head">
+          <span>Explorer</span>
+          <span class="side-actions">
+            <button class="side-ico fs-navbtn" id="btn-fs-up" title="Open Parent Directory (..)">..</button>
+            <button class="side-ico fs-navbtn" id="btn-fs-hidedot" title="Hide hidden files &amp; folders">Hide .</button>
+            <button class="side-ico" id="btn-refresh-files" title="Refresh">&#8635;</button>
+          </span>
+        </div>
+        <div class="cmd-root" id="files-root"></div>
+        <div class="tree" id="files-tree"></div>
+        <div class="side-foot">
+          <div class="foot-sec"><span class="twisty">&#9654;</span> Outline</div>
+          <div class="foot-sec"><span class="twisty">&#9654;</span> Timeline</div>
+        </div>
+      </div>
+
+      <div class="side-view hidden" data-view="search">
+        <div class="side-head"><span>Search</span></div>
+        <input class="search-input" id="search-input" placeholder="Search command notebook" />
+        <div class="search-results" id="search-results"></div>
+      </div>
+      <div class="side-view hidden" data-view="tokens">
+        <div class="side-head"><span>Global tokens</span></div>
+        <div class="cred-picker" id="cred-picker"></div>
+        <div class="token-form" id="global-token-form"></div>
+        <div class="side-note">Saved in your browser and substituted across every command page.</div>
+      </div>
+      <div class="side-view hidden" data-view="diagram">
+        <div class="side-head"><span>Diagram</span>
+          <span class="side-actions">
+            <button class="side-ico" id="dg-side-new" title="New Diagram">&#43;</button>
+            <button class="side-ico" id="dg-side-open" title="Open .drawio…">&#8690;</button>
+          </span>
+        </div>
+        <input class="dg-shape-search" id="dg-shape-search" placeholder="Search shapes" spellcheck="false" />
+        <div class="dg-palette" id="dg-palette"></div>
+      </div>
+
+      <div class="side-view hidden" data-view="library">
+        <div class="side-head"><span>Library</span></div>
+        <div class="tree" id="library-tree"></div>
+      </div>
+    </aside>
+    <div class="resizer resizer-col" id="resizer-sidebar"></div>
+
+    <!-- Editor region -->
+    <section class="editor-region">
+      <div class="tabs" id="tabs"></div>
+      <div class="breadcrumbs" id="breadcrumbs"></div>
+      <div class="token-strip" id="token-strip"></div>
+
+      <!-- Notebook view -->
+      <div class="editor-split" id="editor-split">
+        <section class="document" id="document">
+          <div class="welcome" id="welcome">
+            <h1>VSCrack</h1>
+            <p>A VS Code–style console for the <strong>crack-source</strong> knowledge base.</p>
+            <ul>
+              <li><strong>Commands</strong> explorer → opens the token-substitution notebook page.</li>
+              <li><strong>Explorer</strong> (files) → opens a syntax-highlighted code editor.</li>
+              <li><strong>Edit → Set Command Folder</strong> to point the notebook at your own command packs.</li>
+            </ul>
+          </div>
+        </section>
+        <aside class="tips-panel hidden" id="tips-panel">
+          <div class="tips-head">Tips</div>
+          <div class="tips-body" id="tips-body"></div>
+        </aside>
+      </div>
+
+      <!-- Code editor view -->
+      <div class="code-editor hidden" id="code-editor">
+        <div class="ce-gutter" id="ce-gutter"></div>
+        <div class="ce-scroll" id="ce-scroll">
+          <div class="ce-wrap" id="ce-wrap">
+            <pre class="ce-pre" aria-hidden="true"><code id="ce-code" class="hljs"></code></pre>
+            <textarea class="ce-ta" id="ce-ta" spellcheck="false" wrap="off" autocomplete="off"></textarea>
+          </div>
+        </div>
+        <div class="ce-minimap" id="ce-minimap" aria-hidden="true"><pre><code class="hljs" id="ce-mini-code"></code></pre></div>
+      </div>
+
+      <!-- Diagram editor view -->
+      <div class="diagram-editor hidden" id="diagram-editor">
+        <div class="dg-toolbar" id="dg-toolbar"></div>
+        <div class="dg-main">
+          <div class="dg-canvas-wrap" id="dg-canvas-wrap">
+            <svg id="dg-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <aside class="dg-format" id="dg-format"></aside>
+        </div>
+        <div class="dg-pagebar" id="dg-pagebar"></div>
+      </div>
+
+      <div class="resizer resizer-row" id="resizer-panel"></div>
+
+      <!-- Panel -->
+      <section class="panel" id="panel">
+        <div class="panel-head">
+          <div class="panel-tabs">
+            <button class="panel-tab" data-decorative="1">PROBLEMS</button>
+            <button class="panel-tab" data-decorative="1">OUTPUT</button>
+            <button class="panel-tab active">TERMINAL</button>
+            <button class="panel-tab" data-decorative="1">PORTS</button>
+          </div>
+          <div class="panel-actions">
+            <span class="panel-cwd" id="panel-cwd"></span>
+            <button class="panel-btn" id="btn-session-dir" title="Set Session Directory">
+              <svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M1.5 3.5h4l1.2 1.3H14.5V13a.8.8 0 0 1-.8.8H2.3A.8.8 0 0 1 1.5 13z" opacity=".55"/><path fill="none" stroke="currentColor" stroke-width="1.3" d="M1.5 3.5h4l1.2 1.3H14.5V13a.8.8 0 0 1-.8.8H2.3A.8.8 0 0 1 1.5 13z"/></svg>
+            </button>
+            <button class="panel-btn" id="btn-add-term" title="New Terminal">&#43;</button>
+            <button class="panel-btn" id="btn-move-term" title="Move Terminal into New Window">&#8599;</button>
+            <button class="panel-btn" id="btn-clear-console" title="Clear Terminal (Ctrl+L)">&#9003;</button>
+            <button class="panel-btn" id="btn-max-panel" title="Maximize Panel">&#9974;</button>
+            <button class="panel-btn" id="btn-toggle-panel" title="Close Panel">&#10005;</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="term-views" id="term-views"></div>
+          <div class="term-list" id="term-list"></div>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <!-- ===== Status bar ===== -->
+  <footer class="statusbar">
+    <div class="st-left">
+      <span class="st-item st-mode hidden" id="status-mode"></span>
+      <span class="st-item st-region" id="status-region"></span>
+      <span class="st-item st-accent" id="st-remote">&#8646;</span>
+      <span class="st-item" id="status-cwd"></span>
+      <span class="st-item" id="status-tokens"></span>
+    </div>
+    <div class="st-right">
+      <span class="st-item" id="status-lang"></span>
+      <span class="st-item" id="status-doc"></span>
+      <span class="st-item">UTF-8</span>
+    </div>
+  </footer>
+
+  <!-- Dropdown menu + modal mount points -->
+  <div class="menu-dropdown hidden" id="menu-dropdown"></div>
+  <div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-title" id="modal-title"></div>
+      <input class="modal-input" id="modal-input" spellcheck="false" />
+      <div class="modal-hint" id="modal-hint"></div>
+      <div class="modal-actions">
+        <button class="modal-btn hidden" id="modal-reset">Reset</button>
+        <button class="modal-btn" id="modal-cancel">Cancel</button>
+        <button class="modal-btn primary" id="modal-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credentials editor -->
+  <div class="modal-overlay hidden" id="cred-overlay">
+    <div class="modal cred-modal">
+      <div class="modal-title">Edit Credentials</div>
+      <div class="cred-file" id="cred-file"></div>
+      <div class="cred-list" id="cred-list"></div>
+      <div class="cred-add-row">
+        <button class="modal-btn" id="cred-add">&#43; Add Credential Set</button>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn" id="cred-setfile">Set File…</button>
+        <button class="modal-btn" id="cred-cancel">Cancel</button>
+        <button class="modal-btn primary" id="cred-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wordlist catalogue viewer -->
+  <div class="modal-overlay hidden" id="wl-overlay">
+    <div class="modal wl-modal">
+      <div class="modal-title">Wordlists</div>
+      <div class="wl-file" id="wl-file"></div>
+      <div class="wl-body" id="wl-body"></div>
+      <div class="modal-actions">
+        <button class="modal-btn" id="wl-setfile">Set File…</button>
+        <button class="modal-btn primary" id="wl-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/xterm/xterm.js"></script>
+  <script src="/vendor/xterm/addon-fit.js"></script>
+  <!-- Keyboard (Vim) mode overlays -->
+  <div class="wk-popup hidden" id="wk-popup"></div>
+  <div class="cmdline hidden" id="cmdline">
+    <span class="cmdline-prefix">:</span>
+    <input id="cmdline-input" spellcheck="false" autocomplete="off" />
+    <span class="cmdline-hint">Enter run · Esc cancel</span>
+  </div>
+  <div class="kpalette-overlay hidden" id="kpalette-overlay">
+    <div class="kpalette">
+      <input id="kpalette-input" placeholder="Run a command…" spellcheck="false" autocomplete="off" />
+      <div class="kpalette-list" id="kpalette-list"></div>
+    </div>
+  </div>
+
+  <script src="/js/diagram.js"></script>
+  <script src="/js/vimcode.js"></script>
+  <script src="/js/keys.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

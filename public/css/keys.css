@@ -1,0 +1,75 @@
+/* ===== VSCrack keyboard (Vim) mode — chrome ===== */
+
+/* Top-bar toggle */
+.vim-toggle { width: 34px; height: 22px; border-radius: 4px; font-size: 11px; font-weight: 600;
+  letter-spacing: .04em; color: var(--text-dim); border: 1px solid var(--border-2); background: #0d1013; }
+.vim-toggle:hover { color: var(--text); border-color: var(--teal); }
+.vim-toggle.on { color: #1a0e00; background: var(--amber); border-color: var(--amber); }
+
+/* Status-bar mode indicator */
+.st-mode { font-weight: 700; letter-spacing: .06em; font-family: var(--mono); }
+.st-mode[data-mode="NORMAL"]   { color: var(--teal); }
+.st-mode[data-mode="INSERT"]   { color: var(--amber); }
+.st-mode[data-mode="VISUAL"]   { color: var(--purple); }
+.st-mode[data-mode="TERMINAL"] { color: var(--green); }
+.st-mode[data-mode="COMMAND"]  { color: var(--amber-br); }
+.st-mode.hidden { display: none; }
+.st-region { color: var(--text-faint); font-family: var(--mono); }
+
+/* Keyboard cursor on tree rows / region highlight */
+.tree-row.kbd-cursor { box-shadow: inset 2px 0 0 var(--amber), inset 0 0 0 1px #f3851855; background: var(--select-soft); }
+.search-hit.kbd-cursor { box-shadow: inset 2px 0 0 var(--amber), inset 0 0 0 1px #f3851855; background: var(--select-soft); border-radius: 3px; }
+.kbd-region-active { box-shadow: inset 0 0 0 1px var(--amber) !important; }
+
+/* Notebook code-block cursor (Tab / Enter-run in vim mode) */
+.codewrap.kbd-block { box-shadow: 0 0 0 2px var(--amber); border-radius: 5px; }
+
+/* Code-editor Vim block cursor (NORMAL/VISUAL use the textarea selection) */
+#ce-ta.vim-normal { caret-color: transparent; }
+#ce-ta.vim-normal::selection { background: var(--amber); color: #1a0e00; }
+#ce-ta.vim-visual::selection { background: color-mix(in srgb, var(--teal) 55%, #000); color: #fff; }
+/* Drawn block cursor for end-of-line / blank-line positions (no char to select). */
+#ce-cursor { position: absolute; display: none; background: var(--amber); pointer-events: none; z-index: 3; }
+
+/* Hint mode (f / F) labels */
+.hint-layer { position: fixed; inset: 0; z-index: 1500; pointer-events: none; }
+.hint-tag { position: fixed; transform: translate(-3px, -10px); font-family: var(--mono); font-size: 11px; font-weight: 700;
+  line-height: 1; color: #1a0e00; background: var(--amber); border: 1px solid #000; border-radius: 3px;
+  padding: 2px 4px; box-shadow: 0 1px 4px #000a; letter-spacing: .02em; }
+.hint-tag.hint-dim { opacity: .28; }
+
+/* which-key popup */
+.wk-popup { position: fixed; z-index: 1200; left: 50%; bottom: 30px; transform: translateX(-50%);
+  min-width: 420px; max-width: 80vw; max-height: 46vh; overflow-y: auto; background: #0b0d0f;
+  border: 1px solid var(--teal); border-radius: 6px; padding: 10px 12px; box-shadow: 0 10px 40px #000a; }
+.wk-popup.hidden { display: none; }
+.wk-title { font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.wk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 3px 16px; }
+.wk-item { display: flex; align-items: baseline; gap: 8px; font-size: 12px; padding: 2px 0; }
+.wk-key { font-family: var(--mono); color: var(--amber); font-weight: 700; min-width: 26px; }
+.wk-arrow { color: var(--text-faint); }
+.wk-label { color: var(--text); }
+.wk-sub { color: var(--teal); }
+
+/* Command line (:) */
+.cmdline { position: fixed; z-index: 1300; left: 0; right: 0; bottom: 22px; height: 26px;
+  display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #0b0d0f; border-top: 1px solid var(--amber); }
+.cmdline.hidden { display: none; }
+.cmdline-prefix { color: var(--amber); font-family: var(--mono); font-weight: 700; }
+.cmdline input { flex: 1 1 auto; background: transparent; border: none; outline: none; color: var(--text-bright);
+  font-family: var(--mono); font-size: 13px; }
+.cmdline-hint { color: var(--text-faint); font-size: 11px; font-family: var(--mono); }
+
+/* Command palette (Space Space) */
+.kpalette-overlay { position: fixed; inset: 0; z-index: 1400; background: #0006; display: flex; justify-content: center; align-items: flex-start; }
+.kpalette-overlay.hidden { display: none; }
+.kpalette { margin-top: 10vh; width: min(640px, 90vw); background: #0b0d0f; border: 1px solid var(--teal);
+  border-radius: 8px; box-shadow: 0 20px 60px #000c; overflow: hidden; }
+.kpalette input { width: 100%; box-sizing: border-box; background: #0d1013; color: var(--text-bright);
+  border: none; border-bottom: 1px solid var(--border-2); padding: 11px 14px; font-size: 14px; outline: none; }
+.kpalette-list { max-height: 52vh; overflow-y: auto; }
+.kpalette-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 14px; font-size: 12.5px; color: var(--text); cursor: pointer; }
+.kpalette-row.sel { background: var(--select-soft); box-shadow: inset 2px 0 0 var(--amber); color: var(--text-bright); }
+.kpalette-row .kp-keys { font-family: var(--mono); font-size: 11px; color: var(--text-faint); }
+.kpalette-row.sel .kp-keys { color: var(--amber); }
+.kpalette-empty { padding: 14px; color: var(--text-faint); font-size: 12px; }
