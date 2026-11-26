@@ -26,8 +26,8 @@ Grab the latest `vscrack-<version>-linux-x64.tar.gz` from the
 single self-contained binary, no Node.js or npm required.
 
 ```bash
-tar -xzf vscrack-1.0.0-linux-x64.tar.gz
-cd vscrack-1.0.0-linux-x64
+tar -xzf vscrack-1.0.1-linux-x64.tar.gz
+cd vscrack-1.0.1-linux-x64
 ./install.sh            # same as: ./vscrack --install
 ```
 
@@ -55,8 +55,13 @@ The window opens in Chromium / Chrome / Brave / Edge `--app` mode when one is
 installed, otherwise in your default browser. Launching again while VSCrack is
 running just opens another window onto the same server.
 
-**Requirements:** Linux x86-64 (glibc), `tar`, and a Chromium-based browser for
-the app-window experience. Verify downloads with `sha256sum -c SHA256SUMS`.
+**Requirements:** any x86-64 Linux with glibc ≥ 2.28 (Kali, Debian 10+,
+Ubuntu 18.10+, Fedora, Arch, …) — nothing to `apt install`. Optional: a
+Chromium-based browser for the app-window experience (otherwise your default
+browser is used). Verify downloads with `sha256sum -c SHA256SUMS`.
+
+If launching from the desktop does nothing, the reason is logged to
+`~/.cache/vscrack/vscrack.log` (and shown as a desktop notification).
 
 ## Features
 
@@ -191,7 +196,7 @@ a network.
 ## Building from source
 
 Requires Node.js ≥ 20 and the toolchain for `node-pty`'s native addon
-(`python3`, `make`, `g++`).
+(`python3`, `make`, `g++`); the release build needs only `g++` and `objdump`.
 
 ```bash
 git clone https://github.com/georgiegonesouth/VSCrack.git
@@ -210,8 +215,11 @@ npm run build           # → dist/vscrack-<version>-linux-x64(.tar.gz) + SHA256
 `packaging/build.sh` bundles `server.js`, `public/` and the production
 `node_modules` (including the compiled `node-pty` addon) into a
 [Node.js Single Executable Application](https://nodejs.org/api/single-executable-applications.html)
-on top of an official static Node.js runtime (downloaded from nodejs.org and
-checksum-verified). On first launch the embedded app is unpacked to
+on top of an official Node.js runtime (downloaded from nodejs.org and
+checksum-verified). The `node-pty` addon is recompiled against that runtime with
+glibc symbol versions pinned to the baseline (`packaging/glibc-compat.h`,
+`packaging/pty-compat.c`), and the build fails if the result would not run on
+glibc 2.28. On first launch the embedded app is unpacked to
 `~/.cache/vscrack/<build-id>/`.
 
 ## Project layout

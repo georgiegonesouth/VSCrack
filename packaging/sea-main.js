@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
+const crypto = require('node:crypto');
 const { spawn, spawnSync, execFileSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
@@ -79,8 +80,11 @@ function install() {
   if (fs.existsSync(path.dirname(shortcut))) {
     fs.writeFileSync(shortcut, desktopEntry(), { mode: 0o755 });
     fs.chmodSync(shortcut, 0o755);
-    // GNOME / Xfce refuse to launch untrusted .desktop files from the desktop.
+    // Desktops refuse to launch untrusted .desktop files: GNOME/Nautilus checks
+    // metadata::trusted, Xfce (Kali's default) a sha256 of the file's contents.
+    const sum = crypto.createHash('sha256').update(fs.readFileSync(shortcut)).digest('hex');
     spawnSync('gio', ['set', shortcut, 'metadata::trusted', 'true'], { stdio: 'ignore' });
+    spawnSync('gio', ['set', '-t', 'string', shortcut, 'metadata::xfce-exe-checksum', sum], { stdio: 'ignore' });
     shortcutOk = true;
   }
   spawnSync('update-desktop-database', [path.dirname(MENU)], { stdio: 'ignore' });
@@ -89,7 +93,8 @@ function install() {
   menu      → ${MENU}
   shortcut  → ${shortcutOk ? shortcut : '(no desktop folder found, skipped)'}`);
   if (!(process.env.PATH || '').split(':').includes(path.dirname(BIN))) {
-    console.log(`\nNote: ${path.dirname(BIN)} is not on your PATH.`);
+    console.log(`\nNote: ${path.dirname(BIN)} is not on your PATH yet — log out and back in, or run:
+  echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc   # or ~/.bashrc`);
   }
 }
 
@@ -195,8 +200,30 @@ async function main() {
   createRequire(path.join(dir, 'server.js'))(path.join(dir, 'server.js'));
   if (!serverOnly) {
     if (await waitUp(url, 15000)) openWindow(url);
-    else console.error('VSCrack did not come up on ' + url);
+    else fatal(new Error('VSCrack did not come up on ' + url + ' (is the port in use?)'));
   }
 }
 
-main().catch((e) => { console.error(e && e.stack || e); process.exit(1); });
+// Launched from the desktop/menu there is no terminal to show errors in, so
+// mirror output to a log file and pop a desktop notification on failure.
+const LOG = path.join(HOME, '.cache', 'vscrack', 'vscrack.log');
+if (!process.stdout.isTTY) {
+  try {
+    fs.mkdirSync(path.dirname(LOG), { recursive: true });
+    const fd = fs.openSync(LOG, 'w');
+    for (const k of ['log', 'error', 'warn']) {
+      const orig = console[k];
+      console[k] = (...a) => { try { fs.writeSync(fd, a.join(' ') + '\n'); } catch (_) {} orig(...a); };
+    }
+  } catch (_) {}
+}
+function fatal(e) {
+  const msg = (e && e.message) || String(e);
+  console.error(e && e.stack || e);
+  if (!process.stdout.isTTY && which('notify-send')) {
+    spawnSync('notify-send', ['-u', 'critical', '-i', ICON, 'VSCrack failed to start', msg + '\n\nDetails: ' + LOG]);
+  }
+  process.exit(1);
+}
+process.on('uncaughtException', fatal);
+main().catch(fatal);

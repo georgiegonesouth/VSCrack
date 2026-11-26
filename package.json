@@ -1,6 +1,6 @@
 {
   "name": "vscrack",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "VSCrack — a VS Code-style IDE for the crack-source pentest knowledge base: beautiful Markdown rendering, live placeholder substitution, and an integrated command console.",
   "main": "server.js",
   "type": "commonjs",
